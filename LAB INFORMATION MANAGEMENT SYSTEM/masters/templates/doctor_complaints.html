@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Complaints</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+        }
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar-header h3 {
+            margin: 0;
+            color: #ecf0f1;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0 0 0;
+        }
+        .sidebar-menu li {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .sidebar-menu li:hover {
+            background-color: #34495e;
+        }
+        .sidebar-menu li.active {
+            background-color: #3498db;
+            border-left: 4px solid #ecf0f1;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: white;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .header h1 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 24px;
+        }
+        .form-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .form-section {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .form-section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .search-box input {
+            flex: 1;
+        }
+        .patient-info {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+        .patient-info h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .patient-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .patient-detail {
+            margin-bottom: 8px;
+        }
+        .patient-detail label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+            color: #2c3e50;
+        }
+        .patient-detail span {
+            display: block;
+            padding: 8px;
+            background-color: white;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+        .button-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logout-btn {
+            background-color: #e74c3c;
+        }
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        .hidden {
+            display: none;
+        }
+        .success-message {
+            color: #2e7d32;
+            background-color: #e8f5e9;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            display: none;
+        }
+        .error-message {
+            color: #e74c3c;
+            background-color: #fdecea;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            display: none;
+        }
+        .btn-success {
+            background-color: #2ecc71;
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        .complaints-history {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #3498db;
+        }
+        .complaint-item {
+            background-color: #fff;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border-left: 3px solid #3498db;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .complaint-date {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        .complaint-text {
+            margin-bottom: 8px;
+        }
+        .no-complaints {
+            font-style: italic;
+            color: #7f8c8d;
+            text-align: center;
+            padding: 10px;
+        }
+        .visited-date {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .visited-date label {
+            font-weight: 600;
+            color: #2c3e50;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3>Doctor Panel - {{ institution }}</h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li onclick="window.location.href='/doctor/dashboard'">Dashboard</li>
+                <li onclick="window.location.href='/doctor/create_patient'">Create Patient</li>
+                <li class="active">Complaints</li>
+                <li onclick="window.location.href='/doctor/order_test'">Order Tests</li>
+            </ul>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Patient Complaints</h1>
+                <div class="user-info">
+                    <span>Welcome, Dr. {{ username }}</span>
+                    <button class="logout-btn" onclick="window.location.href='/logout'">Logout</button>
+                </div>
+            </div>
+
+            <div class="form-container">
+                <!-- Left Section - Patient Search -->
+                <div class="form-section">
+                    <h2>Find Patient</h2>
+                    
+                    <div class="visited-date">
+                        <label for="visit_date">Visited Date:</label>
+                        <input type="date" id="visit_date" style="flex: 1;">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patient_id_search">Patient ID</label>
+                        <div class="search-box">
+                            <input type="text" id="patient_id_search" placeholder="Enter patient ID">
+                            <button id="fetch-patient-btn">Search</button>
+                        </div>
+                    </div>
+                    
+                    <div id="patient-info" class="patient-info hidden">
+                        <h3>Patient Details</h3>
+                        <div class="patient-details">
+                            <div class="patient-detail">
+                                <label>Name</label>
+                                <span id="patient-name"></span>
+                            </div>
+                            <div class="patient-detail">
+                                <label>Age</label>
+                                <span id="patient-age"></span>
+                            </div>
+                            <div class="patient-detail">
+                                <label>Gender</label>
+                                <span id="patient-sex"></span>
+                            </div>
+                            <div class="patient-detail">
+                                <label>Patient ID</label>
+                                <span id="patient-id-display"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="complaints-history">
+                            <h4>Previous Complaints</h4>
+                            <div id="complaints-list"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Section - Current Visit -->
+                <div class="form-section">
+                    <h2>Current Visit</h2>
+                    
+                    <div class="form-group">
+                        <label for="patient_id">Patient ID</label>
+                        <input type="text" id="patient_id" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="complaint_text">Complaints</label>
+                        <textarea id="complaint_text" rows="3" placeholder="Enter patient complaints (minimum 20 characters)" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recommendation">Recommendation</label>
+                        <textarea id="recommendation" rows="3" placeholder="Enter treatment recommendations"></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="save-btn">Save Complaint</button>
+                        <button id="order-test-btn" class="btn-success">Order Test</button>
+                    </div>
+                    
+                    <div id="success-message" class="success-message"></div>
+                    <div id="error-message" class="error-message"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fetchPatientBtn = document.getElementById('fetch-patient-btn');
+            const patientInfoDiv = document.getElementById('patient-info');
+            const patientIdInput = document.getElementById('patient_id');
+            const saveBtn = document.getElementById('save-btn');
+            const orderTestBtn = document.getElementById('order-test-btn');
+            const successMessageDiv = document.getElementById('success-message');
+            const errorMessageDiv = document.getElementById('error-message');
+            const complaintsList = document.getElementById('complaints-list');
+            
+            // Set today's date as default in visited date field
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('visit_date').value = today;
+            
+            // Store the saved complaint data
+            let savedComplaintData = {
+                complaintText: '',
+                recommendation: ''
+            };
+            
+            function fetchPatient() {
+                const patientId = document.getElementById('patient_id_search').value.trim();
+                const visitDate = document.getElementById('visit_date').value;
+                
+                if (!patientId) {
+                    showError('Please enter a Patient ID');
+                    return;
+                }
+                
+                if (!visitDate) {
+                    showError('Please select a visit date');
+                    return;
+                }
+                
+                hideMessages();
+                
+                fetch(`/doctor/get_patient_by_id?patient_id=${encodeURIComponent(patientId)}&visit_date=${encodeURIComponent(visitDate)}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            return response.json().then(err => { throw new Error(err.error || 'Patient not found') });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Update patient info
+                        document.getElementById('patient-name').textContent = data.name;
+                        document.getElementById('patient-age').textContent = data.age;
+                        document.getElementById('patient-sex').textContent = data.sex;
+                        document.getElementById('patient-id-display').textContent = data.patient_id;
+                        patientIdInput.value = data.patient_id;
+                        
+                        // Clear previous complaints
+                        complaintsList.innerHTML = '';
+                        
+                        // Display complaints history for selected date
+                        if (data.complaints && data.complaints.length > 0) {
+                            data.complaints.forEach(complaint => {
+                                const complaintEl = document.createElement('div');
+                                complaintEl.className = 'complaint-item';
+                                
+                                const date = new Date(complaint.created_at).toLocaleDateString();
+                                complaintEl.innerHTML = `
+                                    <div class="complaint-date">${date}</div>
+                                    <div class="complaint-text"><strong>Complaint:</strong> ${complaint.complaint_text}</div>
+                                    <div><strong>Recommendation:</strong> ${complaint.recommendation || 'None'}</div>
+                                `;
+                                complaintsList.appendChild(complaintEl);
+                            });
+                        } else {
+                            complaintsList.innerHTML = '<div class="no-complaints">No complaints found for selected date</div>';
+                        }
+                        
+                        patientInfoDiv.classList.remove('hidden');
+                    })
+                    .catch(error => {
+                        showError(error.message);
+                        patientInfoDiv.classList.add('hidden');
+                        complaintsList.innerHTML = '';
+                    });
+            }
+            
+            fetchPatientBtn.addEventListener('click', fetchPatient);
+            
+            saveBtn.addEventListener('click', function() {
+                const patientId = patientIdInput.value;
+                const complaintText = document.getElementById('complaint_text').value;
+                const recommendation = document.getElementById('recommendation').value;
+                const visitDate = document.getElementById('visit_date').value;
+                
+                hideMessages();
+                
+                if (!patientId) {
+                    showError('Please search for a patient first');
+                    return;
+                }
+                
+                if (complaintText.length < 20) {
+                    showError('Complaint must be at least 20 characters');
+                    return;
+                }
+                
+                if (!visitDate) {
+                    showError('Please select a visit date');
+                    return;
+                }
+                
+                const formData = new URLSearchParams();
+                formData.append('patient_id', patientId);
+                formData.append('complaint_text', complaintText);
+                formData.append('recommendation', recommendation || '');
+                formData.append('visit_date', visitDate);
+                
+                fetch('/doctor/save_complaint', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(err => { throw new Error(err.message || 'Failed to save complaint') });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        showSuccess('Complaint saved successfully!');
+                        // Store the saved data for potential test ordering
+                        savedComplaintData = {
+                            complaintText: complaintText,
+                            recommendation: recommendation
+                        };
+                        // Refresh patient data to show new complaint
+                        fetchPatient();
+                    } else {
+                        throw new Error(data.message || 'Failed to save complaint');
+                    }
+                })
+                .catch(error => {
+                    showError('Error: ' + error.message);
+                });
+            });
+            
+            orderTestBtn.addEventListener('click', function() {
+                const patientId = patientIdInput.value;
+                let complaintText = document.getElementById('complaint_text').value;
+                let recommendation = document.getElementById('recommendation').value;
+                const visitDate = document.getElementById('visit_date').value;
+                
+                if (!patientId) {
+                    showError('Please search for a patient first');
+                    return;
+                }
+                
+                if (!visitDate) {
+                    showError('Please select a visit date');
+                    return;
+                }
+                
+                // Use saved data if form fields are empty
+                if (complaintText === '' && savedComplaintData.complaintText !== '') {
+                    complaintText = savedComplaintData.complaintText;
+                }
+                
+                if (recommendation === '' && savedComplaintData.recommendation !== '') {
+                    recommendation = savedComplaintData.recommendation;
+                }
+                
+                // Validate complaint text length
+                if (complaintText.length < 20) {
+                    showError('Complaint must be at least 20 characters');
+                    return;
+                }
+                
+                window.location.href = `/doctor/order_test?patient_id=${patientId}&complaint=${encodeURIComponent(complaintText)}&recommendation=${encodeURIComponent(recommendation)}&visit_date=${encodeURIComponent(visitDate)}`;
+            });
+            
+            function showSuccess(message) {
+                successMessageDiv.textContent = message;
+                successMessageDiv.style.display = 'block';
+                setTimeout(hideMessages, 3000);
+            }
+            
+            function showError(message) {
+                errorMessageDiv.textContent = message;
+                errorMessageDiv.style.display = 'block';
+            }
+            
+            function hideMessages() {
+                successMessageDiv.style.display = 'none';
+                errorMessageDiv.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

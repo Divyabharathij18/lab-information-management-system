@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Rights</title>
+    <style>
+        /* Add message container styles */
+        .message-container {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .alert.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .alert-success {
+            color: #3c763d;
+            background-color: #dff0d8;
+            border-color: #d6e9c6;
+        }
+        
+        .alert-error {
+            color: #a94442;
+            background-color: #f2dede;
+            border-color: #ebccd1;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+        }
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar-header h3 {
+            margin: 0;
+            color: #ecf0f1;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li {
+            padding: 10px 20px;
+            border-bottom: 1px solid #34495e;
+            cursor: pointer;
+        }
+        .sidebar-menu li:hover {
+            background-color: #34495e;
+        }
+        .sidebar-menu li.active {
+            background-color: #3498db;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: #ecf0f1;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #bdc3c7;
+            margin-bottom: 20px;
+        }
+        .header h2 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info span {
+            margin-right: 10px;
+            color: #7f8c8d;
+        }
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        .permission-form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .permission-form h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .permission-checkboxes {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+        .checkbox-group input {
+            margin-right: 5px;
+        }
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3>Admin Panel - {{ institution }}</h3>
+        </div>
+        <ul class="sidebar-menu">
+            <li onclick="location.href='/admin/dashboard'">Dashboard</li>
+            <li onclick="location.href='/admin/user_management'">Create User</li>
+            <li class="active" onclick="location.href='/admin/assign_rights'">Assign Rights</li>
+        </ul>
+    </div>
+    
+    <!-- Message container for flash messages -->
+    <div class="message-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h2>Assign Rights</h2>
+            <div class="user-info">
+                <span>Welcome, {{ username }} ({{ role }})</span>
+                <button class="logout-btn" onclick="location.href='/logout'">Logout</button>
+            </div>
+        </div>
+        
+        {% for role in roles %}
+        <div class="permission-form">
+            <h3>{{ role.role_name }}</h3>
+            <form action="/admin/assign_rights" method="POST">
+                <input type="hidden" name="role_id" value="{{ role.role_id }}">
+                
+                <div class="permission-checkboxes">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="create_{{ role.role_id }}" name="can_create" 
+                               {% if role.can_create == 1 %}checked{% endif %}>
+                        <label for="create_{{ role.role_id }}">Can Create</label>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="view_{{ role.role_id }}" name="can_view" 
+                               {% if role.can_view == 1 %}checked{% endif %}>
+                        <label for="view_{{ role.role_id }}">Can View</label>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="edit_{{ role.role_id }}" name="can_edit" 
+                               {% if role.can_edit == 1 %}checked{% endif %}>
+                        <label for="edit_{{ role.role_id }}">Can Edit</label>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="delete_{{ role.role_id }}" name="can_delete" 
+                               {% if role.can_delete == 1 %}checked{% endif %}>
+                        <label for="delete_{{ role.role_id }}">Can Delete</label>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 15px;">
+                    <button type="submit" class="btn btn-primary">Save Permissions</button>
+                </div>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <script>
+        // Show flash messages with animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.alert');
+            
+            alerts.forEach(alert => {
+                // Show alert
+                setTimeout(() => {
+                    alert.classList.add('show');
+                }, 100);
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 500);
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+        }
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar-header h3 {
+            margin: 0;
+            color: #ecf0f1;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li {
+            padding: 10px 20px;
+            border-bottom: 1px solid #34495e;
+            cursor: pointer;
+        }
+        .sidebar-menu li:hover {
+            background-color: #34495e;
+        }
+        .sidebar-menu li.active {
+            background-color: #3498db;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: #ecf0f1;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #bdc3c7;
+            margin-bottom: 20px;
+        }
+        .header h2 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info span {
+            margin-right: 10px;
+            color: #7f8c8d;
+        }
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        .dashboard-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .welcome-message {
+            text-align: center;
+            font-size: 18px;
+            color: #7f8c8d;
+            padding: 50px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3>Super Admin Panel</h3>
+        </div>
+        <ul class="sidebar-menu">
+            <li onclick="location.href='/super_admin/dashboard'">Dashboard</li>
+            <li onclick="location.href='/super_admin/facility'">Facility</li>
+            <li onclick="location.href='/super_admin/facility_type'">Facility Type</li>
+            <li onclick="location.href='/super_admin/role_master'">Role Master</li>
+            <li onclick="location.href='/super_admin/create_super_admin'">Create Super Admin</li>
+            <li onclick="location.href='/super_admin/create_admin'">Create Admin</li>
+            <li onclick="location.href='/super_admin/loinc_management'">LOINC Management</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h2>Dashboard</h2>
+            <div class="user-info">
+                <span>Welcome, {{ username }} ({{ role }})</span>
+                <button class="logout-btn" onclick="location.href='/logout'">Logout</button>
+            </div>
+        </div>
+        
+        <div class="dashboard-content">
+            <div class="welcome-message">
+                <h3>Welcome to Healthcare Management System</h3>
+                <p>Super Admin Dashboard</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Test Slip</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .slip-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 20px;
+        }
+        .header h1 {
+            color: #3498db;
+            margin: 0;
+        }
+        .header p {
+            margin: 5px 0 0;
+            color: #666;
+        }
+        .patient-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .info-block {
+            flex: 1;
+        }
+        .info-block h3 {
+            margin-top: 0;
+            color: #3498db;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 8px;
+        }
+        .info-label {
+            font-weight: bold;
+            width: 120px;
+        }
+        .tests-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .tests-table th, .tests-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        .tests-table th {
+            background-color: #f2f2f2;
+        }
+        .instructions {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-left: 4px solid #3498db;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .print-button {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .print-button button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        @media print {
+            .print-button {
+                display: none;
+            }
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            .slip-container {
+                box-shadow: none;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slip-container">
+        <div class="header">
+            <h1>TEST REQUEST SLIP</h1>
+            <p>Facility: {{ order.facility }}</p>
+        </div>
+        
+        <div class="patient-info">
+            <div class="info-block">
+                <h3>Patient Details</h3>
+                <div class="info-row">
+                    <span class="info-label">Patient ID:</span>
+                    <span>{{ order.patient_id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Name:</span>
+                    <span>{{ order.patient_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Age/Sex:</span>
+                    <span>{{ order.age }}/{{ order.sex }}</span>
+                </div>
+            </div>
+            
+            <div class="info-block">
+                <h3>Order Details</h3>
+                <div class="info-row">
+                    <span class="info-label">Order ID:</span>
+                    <span>{{ order.order_id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Date:</span>
+                    <span>{{ order.date }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Lab:</span>
+                    <span>{{ order.lab }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <h3>Requested Tests</h3>
+        <table class="tests-table">
+            <thead>
+                <tr>
+                    <th>Test Name</th>
+                    <th>LOINC Code</th>
+                    <th>Instructions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.loinc_code }}</td>
+                    <td>{{ item.instructions }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="instructions">
+            <h3>Special Instructions</h3>
+            <p>{{ order.instructions }}</p>
+        </div>
+        
+        <div class="footer">
+            <p>This slip was generated on {{ current_time }}</p>
+            <p>Please bring this slip when coming for tests</p>
+        </div>
+        
+        <div class="print-button">
+            <button onclick="window.print()">Print Slip</button>
+        </div>
+    </div>
+
+    <script>
+        // Automatically print when page loads (optional)
+        window.onload = function() {
+            
+            // window.print();
+        };
+    </script>
+</body>
+</html>

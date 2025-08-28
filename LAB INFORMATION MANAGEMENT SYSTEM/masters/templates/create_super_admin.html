@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Super Admin</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+        }
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar-header h3 {
+            margin: 0;
+            color: #ecf0f1;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li {
+            padding: 10px 20px;
+            border-bottom: 1px solid #34495e;
+            cursor: pointer;
+        }
+        .sidebar-menu li:hover {
+            background-color: #34495e;
+        }
+        .sidebar-menu li.active {
+            background-color: #3498db;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: #ecf0f1;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #bdc3c7;
+            margin-bottom: 20px;
+        }
+        .header h2 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info span {
+            margin-right: 10px;
+            color: #7f8c8d;
+        }
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        .action-buttons {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 60%;
+            border-radius: 5px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .form-actions {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .action-icon {
+            cursor: pointer;
+            margin: 0 5px;
+            font-size: 18px;
+        }
+        .edit-icon {
+            color: #3498db;
+        }
+        .delete-icon {
+            color: #e74c3c;
+        }
+        .form-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3>Super Admin Panel</h3>
+        </div>
+        <ul class="sidebar-menu">
+            <li onclick="location.href='/super_admin/dashboard'">Dashboard</li>
+            <li onclick="location.href='/super_admin/facility'">Facility</li>
+            <li onclick="location.href='/super_admin/facility_type'">Facility Type</li>
+            <li onclick="location.href='/super_admin/role_master'">Role Master</li>
+            <li class="active" onclick="location.href='/super_admin/create_super_admin'">Create Super Admin</li>
+            <li onclick="location.href='/super_admin/create_admin'">Create Admin</li>
+            <li onclick="location.href='/super_admin/loinc_management'">LOINC Management</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h2>Create Super Admin</h2>
+            <div class="user-info">
+                <span>Welcome, {{ username }} ({{ role }})</span>
+                <button class="logout-btn" onclick="location.href='/logout'">Logout</button>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="openAddModal()">Create New Super Admin</button>
+        </div>
+        
+        <div id="addModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeAddModal()">&times;</span>
+                <h3>Create New Super Admin</h3>
+                <form id="addForm" action="/super_admin/create_super_admin" method="POST">
+                    <div class="form-group">
+                        <label for="user_id">User ID</label>
+                        <input type="text" id="user_id" name="user_id" required pattern="[A-Za-z0-9]+" title="Alphanumeric characters only">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required minlength="6">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="date_of_birth">Date of Birth</label>
+                        <input type="date" id="date_of_birth" name="date_of_birth" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sex">Sex</label>
+                        <select id="sex" name="sex" required>
+                            <option value="">Select Sex</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="qualification">Qualification</label>
+                        <input type="text" id="qualification" name="qualification" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="aadhaar_number">Aadhaar Number</label>
+                        <input type="text" id="aadhaar_number" name="aadhaar_number" required pattern="[0-9]{12}" title="12-digit Aadhaar number">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" onclick="closeAddModal()">Cancel</button>
+                        <button type="submit" class="btn btn-success">Create</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Username</th>
+                    <th>Date of Birth</th>
+                    <th>Sex</th>
+                    <th>Qualification</th>
+                    <th>Aadhaar Number</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for admin in super_admins %}
+                <tr>
+                    <td>{{ admin.user_id }}</td>
+                    <td>{{ admin.username }}</td>
+                    <td>{{ admin.date_of_birth }}</td>
+                    <td>{{ admin.sex }}</td>
+                    <td>{{ admin.qualification }}</td>
+                    <td>{{ admin.aadhaar_number }}</td>
+                    <td>
+                        <span class="action-icon edit-icon" onclick="openEditModal(
+                            '{{ admin.user_id }}',
+                            '{{ admin.username }}',
+                            '{{ admin.date_of_birth }}',
+                            '{{ admin.sex }}',
+                            '{{ admin.qualification }}',
+                            '{{ admin.aadhaar_number }}'
+                        )">✏️</span>
+                        <span class="action-icon delete-icon" onclick="confirmDelete('{{ admin.user_id }}')">🗑️</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeEditModal()">&times;</span>
+                <h3>Edit Super Admin</h3>
+                <form id="editForm" action="/super_admin/update_super_admin" method="POST">
+                    <input type="hidden" id="edit_user_id" name="user_id">
+                    
+                    <div class="form-group">
+                        <label for="edit_username">Username</label>
+                        <input type="text" id="edit_username" name="username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_password">Password (leave blank to keep current)</label>
+                        <input type="password" id="edit_password" name="password" minlength="6">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_date_of_birth">Date of Birth</label>
+                        <input type="date" id="edit_date_of_birth" name="date_of_birth" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_sex">Sex</label>
+                        <select id="edit_sex" name="sex" required>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_qualification">Qualification</label>
+                        <input type="text" id="edit_qualification" name="qualification" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_aadhaar_number">Aadhaar Number</label>
+                        <input type="text" id="edit_aadhaar_number" name="aadhaar_number" required pattern="[0-9]{12}" title="12-digit Aadhaar number">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" onclick="closeEditModal()">Cancel</button>
+                        <button type="submit" class="btn btn-success">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function openAddModal() {
+            document.getElementById('addModal').style.display = 'block';
+            // Clear form when opening modal
+            document.getElementById('addForm').reset();
+        }
+        
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+        
+        function openEditModal(userId, username, dob, sex, qualification, aadhaar) {
+            document.getElementById('edit_user_id').value = userId;
+            document.getElementById('edit_username').value = username;
+            document.getElementById('edit_date_of_birth').value = dob;
+            document.getElementById('edit_sex').value = sex;
+            document.getElementById('edit_qualification').value = qualification;
+            document.getElementById('edit_aadhaar_number').value = aadhaar;
+            document.getElementById('editModal').style.display = 'block';
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+        
+        function confirmDelete(userId) {
+            if (confirm('Are you sure you want to delete this super admin?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/super_admin/delete_super_admin';
+                
+                const idInput = document.createElement('input');
+                idInput.type = 'hidden';
+                idInput.name = 'user_id';
+                idInput.value = userId;
+                form.appendChild(idInput);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+        
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                closeAddModal();
+                closeEditModal();
+            }
+        }
+        
+        // Auto-close flash messages after 5 seconds
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.display = 'none';
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

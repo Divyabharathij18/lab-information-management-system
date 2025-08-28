@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Admin - User Management</title>
+    <style>
+       body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+        }
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar-header h3 {
+            margin: 0;
+            color: #ecf0f1;
+            font-size: 18px;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li {
+            padding: 12px 20px;
+            border-bottom: 1px solid #34495e;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .sidebar-menu li:hover {
+            background-color: #34495e;
+        }
+        .sidebar-menu li.active {
+            background-color: #3498db;
+        }
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            background-color: #ecf0f1;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #bdc3c7;
+            margin-bottom: 25px;
+        }
+        .header h2 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 24px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info span {
+            margin-right: 15px;
+            color: #7f8c8d;
+            font-size: 15px;
+        }
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        .action-buttons {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        .btn-success {
+            background-color:  #3498db;
+            color: white;
+        }
+        .btn-success:hover {
+            background-color:  #3498db;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 500;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 60%;
+            border-radius: 5px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            padding: 0 10px;
+            width: 50%;
+            box-sizing: border-box;
+        }
+        .form-group.full-width {
+            width: 100%;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #4a4a4a;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .form-actions {
+            text-align: right;
+            margin-top: 20px;
+            padding: 0 10px;
+            width: 100%;
+        }
+        .action-icon {
+            cursor: pointer;
+            margin: 0 5px;
+            font-size: 18px;
+        }
+        .delete-icon {
+            color: #e74c3c;
+        }
+        .activate-icon {
+            color: #2e72cc;
+        }
+        .status-active {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        .status-inactive {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .role-filter {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .role-filter label {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .role-filter select {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .alert {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    .details-row {
+            display: none;
+        }
+        .details-row.visible {
+            display: table-row;
+        }
+        .toggle-details {
+            cursor: pointer;
+            color: #3498db;
+            font-weight: bold;
+        }
+        .additional-details td {
+            padding: 10px 15px;
+            background-color: #f9f9f9;
+            border-bottom: 1px solid #eee;
+        }
+        .details-row {
+            display: none;
+        }
+        .details-row.visible {
+            display: table-row;
+        }
+        .additional-details td {
+            padding: 10px 15px;
+            background-color: #f9f9f9;
+            border-bottom: 1px solid #eee;
+        }
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        .detail-value {
+            padding: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
+        .toggle-details {
+            cursor: pointer;
+            color: #3498db;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+    .edit-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        
+        .edit-modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 60%;
+            border-radius: 5px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .edit-icon {
+            color: #3498db;
+            cursor: pointer;
+            margin: 0 5px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3>Lab Admin Panel - {{ institution }}</h3>
+        </div>
+        <ul class="sidebar-menu">
+            <li onclick="location.href='/lab_admin/dashboard'">Dashboard</li>
+            <li class="active" onclick="location.href='/lab_admin/user_management'">User Management</li>
+            <li onclick="location.href='/lab_admin/assign_rights'">Assign Rights</li>
+            <li onclick="location.href='/lab_admin/manage_lab_services'">Manage Lab Services</li>
+            <li onclick="location.href='/lab_admin/loinc_normal_ranges'">LOINC Normal Ranges</li>
+            
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h2>User Management</h2>
+            <div class="user-info">
+                <span>Welcome, {{ username }} ({{ role }})</span>
+                <button class="logout-btn" onclick="location.href='/logout'">Logout</button>
+            </div>
+        </div>
+        
+        <!-- Flash messages display -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="openAddModal()">Create New User</button>
+        </div>
+        
+        <!-- Role Filter -->
+        <div class="role-filter">
+            <label for="roleFilter">Filter by Role:</label>
+            <select id="roleFilter" onchange="filterUsersByRole()">
+                <option value="all">All Roles</option>
+                {% for role in roles %}
+                <option value="{{ role }}">{{ role }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <!-- Existing Users Table -->
+        <div class="existing-users">
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Contact</th>
+                        <th>Email</th>
+                        <th>DOB</th>
+                        <th>Sex</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr data-role="{{ user.role_name }}" class="main-row">
+                        <td>{{ user.user_id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.role_name }}</td>
+                        <td>{{ user.contact_number }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.date_of_birth }}</td>
+                        <td>{{ user.sex|capitalize }}</td>
+                        <td class="{% if user.is_active %}status-active{% else %}status-inactive{% endif %}">
+                            {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                        </td>
+                        <td>
+                            <span class="edit-icon" onclick="openEditModal('{{ user.user_id }}')">✏️</span>
+                            {% if user.is_active %}
+                                <span class="action-icon delete-icon" onclick="confirmDeactivate('{{ user.user_id }}')">🗑️</span>
+                            {% else %}
+                                <span class="action-icon activate-icon" onclick="confirmActivate('{{ user.user_id }}')">♻️</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <!-- Additional Details Row -->
+                    <tr id="details-{{ user.user_id }}" class="details-row">
+                        <td colspan="9" class="additional-details">
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <span class="detail-label">Qualification</span>
+                                    <span class="detail-value">{{ user.qualification }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Aadhaar Number</span>
+                                    <span class="detail-value">{{ user.aadhaar_number }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">ABHA ID</span>
+                                    <span class="detail-value">{{ user.abha_id or 'N/A' }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Age</span>
+                                    <span class="detail-value">{{ user.age }}</span>
+                                </div>
+                                <div class="detail-item full-width">
+                                    <span class="detail-label">Address</span>
+                                    <span class="detail-value">{{ user.address }}</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Add User Modal -->
+        <div id="addModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeAddModal()">&times;</span>
+                <h3>Create New Lab User</h3>
+                <form id="addForm" action="/lab_admin/user_management" method="POST">
+                    <input type="hidden" name="action" value="add">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="user_id">User ID</label>
+                            <input type="text" id="user_id" name="user_id" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" name="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="user_type">User Type (Role)</label>
+                            <input type="text" id="user_type" name="user_type" required placeholder="Enter role">
+                        </div>
+                        <div class="form-group">
+                            <label for="qualification">Qualification</label>
+                            <input type="text" id="qualification" name="qualification" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact_number">Contact Number</label>
+                            <input type="tel" id="contact_number" name="contact_number" required pattern="[0-9]{10}" title="10-digit phone number">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="aadhaar_number">Aadhaar Number</span>
+                            <input type="text" id="aadhaar_number" name="aadhaar_number" required pattern="[0-9]{12}" title="12-digit Aadhaar number">
+                        </div>
+                        <div class="form-group">
+                            <label for="date_of_birth">Date of Birth</label>
+                            <input type="date" id="date_of_birth" name="date_of_birth" required max="{{ max_dob }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="sex">Sex</label>
+                            <select id="sex" name="sex" required>
+                                <option value="">Select</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="others">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="abha_id">ABHA ID (Optional)</label>
+                            <input type="text" id="abha_id" name="abha_id">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="address">Address</label>
+                            <textarea id="address" name="address" rows="3" required></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" onclick="closeAddModal()">Cancel</button>
+                        <button type="submit" class="btn btn-success">Create User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Edit User Modal -->
+        <div id="editModal" class="edit-modal">
+            <div class="edit-modal-content">
+                <span class="close" onclick="closeEditModal()">&times;</span>
+                <h3>Edit User</h3>
+                <form id="editForm" action="/lab_admin/user_management" method="POST">
+                    <input type="hidden" name="action" value="edit">
+                    <input type="hidden" id="edit_user_id" name="user_id">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit_user_id_display">User ID</label>
+                            <input type="text" id="edit_user_id_display" class="readonly-field" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_username">Username</label>
+                            <input type="text" id="edit_username" name="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_password">Password</label>
+                            <input type="password" id="edit_password" name="password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_user_type">User Type (Role)</label>
+                            <input type="text" id="edit_user_type" name="user_type" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_qualification">Qualification</label>
+                            <input type="text" id="edit_qualification" name="qualification" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_contact_number">Contact Number</label>
+                            <input type="tel" id="edit_contact_number" name="contact_number" required pattern="[0-9]{10}" title="10-digit phone number">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_email">Email</label>
+                            <input type="email" id="edit_email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_aadhaar_number">Aadhaar Number</span>
+                            <input type="text" id="edit_aadhaar_number" name="aadhaar_number" required pattern="[0-9]{12}" title="12-digit Aadhaar number">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_date_of_birth">Date of Birth</label>
+                            <input type="date" id="edit_date_of_birth" name="date_of_birth" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_sex">Sex</label>
+                            <select id="edit_sex" name="sex" required>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="others">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_abha_id">ABHA ID (Optional)</label>
+                            <input type="text" id="edit_abha_id" name="abha_id">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="edit_address">Address</label>
+                            <textarea id="edit_address" name="address" rows="3" required></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" onclick="closeEditModal()">Cancel</button>
+                        <button type="submit" class="btn btn-success">Update User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set max date for DOB (minimum age 18 years)
+        const today = new Date();
+        const maxDob = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+        document.getElementById('date_of_birth').max = maxDob.toISOString().split('T')[0];
+        
+        // Modal functions
+        function openAddModal() {
+            document.getElementById('addModal').style.display = 'block';
+        }
+        
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+        
+        // Edit modal functions
+        function openEditModal(userId) {
+            // Find user data
+            const userRow = document.querySelector(`tr[data-user-id="${userId}"]`);
+            if (!userRow) return;
+            
+            // Get user data from data attributes
+            const userData = JSON.parse(userRow.dataset.user);
+            
+            // Populate edit form
+            document.getElementById('edit_user_id').value = userId;
+            document.getElementById('edit_user_id_display').value = userId;
+            document.getElementById('edit_username').value = userData.username;
+            document.getElementById('edit_password').value = userData.password;
+            document.getElementById('edit_user_type').value = userData.role_name;
+            document.getElementById('edit_qualification').value = userData.qualification;
+            document.getElementById('edit_contact_number').value = userData.contact_number;
+            document.getElementById('edit_email').value = userData.email;
+            document.getElementById('edit_aadhaar_number').value = userData.aadhaar_number;
+            document.getElementById('edit_date_of_birth').value = userData.date_of_birth;
+            document.getElementById('edit_sex').value = userData.sex;
+            document.getElementById('edit_abha_id').value = userData.abha_id || '';
+            document.getElementById('edit_address').value = userData.address;
+            
+            // Show edit modal
+            document.getElementById('editModal').style.display = 'block';
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+        
+        // Toggle user details
+        function toggleDetails(userId) {
+            const detailsRow = document.getElementById(`details-${userId}`);
+            const toggleIcon = document.querySelector(`#details-${userId}`).previousElementSibling.querySelector('.toggle-details');
+            
+            detailsRow.classList.toggle('visible');
+            toggleIcon.textContent = detailsRow.classList.contains('visible') ? '🔼' : '🔽';
+        }
+        
+        // Role filtering function
+        function filterUsersByRole() {
+            const roleFilter = document.getElementById('roleFilter').value;
+            const rows = document.querySelectorAll('#usersTable tbody .main-row');
+            
+            rows.forEach(row => {
+                if (roleFilter === 'all' || row.getAttribute('data-role') === roleFilter) {
+                    row.style.display = '';
+                    // Hide details row if visible
+                    const userId = row.querySelector('td:first-child').textContent;
+                    document.getElementById(`details-${userId}`).classList.remove('visible');
+                } else {
+                    row.style.display = 'none';
+                    // Hide details row if visible
+                    const userId = row.querySelector('td:first-child').textContent;
+                    document.getElementById(`details-${userId}`).classList.remove('visible');
+                }
+            });
+        }
+        
+        // Activation/Deactivation functions
+        function confirmDeactivate(userId) {
+            if (confirm('Are you sure you want to deactivate this user?')) {
+                submitAction('deactivate', userId);
+            }
+        }
+        
+        function confirmActivate(userId) {
+            if (confirm('Are you sure you want to activate this user?')) {
+                submitAction('activate', userId);
+            }
+        }
+        
+        function submitAction(action, userId) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/lab_admin/user_management';
+            
+            const actionInput = document.createElement('input');
+            actionInput.type = 'hidden';
+            actionInput.name = 'action';
+            actionInput.value = action;
+            form.appendChild(actionInput);
+            
+            const idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = 'user_id';
+            idInput.value = userId;
+            form.appendChild(idInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                closeAddModal();
+            }
+            if (event.target.className === 'edit-modal') {
+                closeEditModal();
+            }
+        }
+
+        // Form validation before submission
+        document.getElementById('addForm').addEventListener('submit', function(e) {
+            const form = e.target;
+            const requiredFields = form.querySelectorAll('[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.style.borderColor = 'red';
+                    isValid = false;
+                } else {
+                    field.style.borderColor = '#ddd';
+                }
+            });
+            
+            // Additional validation for Aadhaar
+            const aadhaar = document.getElementById('aadhaar_number');
+            if (aadhaar.value.length !== 12 || !/^\d+$/.test(aadhaar.value)) {
+                aadhaar.style.borderColor = 'red';
+                isValid = false;
+            }
+            
+            // Additional validation for phone
+            const phone = document.getElementById('contact_number');
+            if (phone.value.length !== 10 || !/^\d+$/.test(phone.value)) {
+                phone.style.borderColor = 'red';
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                alert('Please fill all required fields with valid data');
+            }
+        });
+        
+        // Edit form validation
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            const form = e.target;
+            const requiredFields = form.querySelectorAll('[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.style.borderColor = 'red';
+                    isValid = false;
+                } else {
+                    field.style.borderColor = '#ddd';
+                }
+            });
+            
+            // Additional validation for Aadhaar
+            const aadhaar = document.getElementById('edit_aadhaar_number');
+            if (aadhaar.value.length !== 12 || !/^\d+$/.test(aadhaar.value)) {
+                aadhaar.style.borderColor = 'red';
+                isValid = false;
+            }
+            
+            // Additional validation for phone
+            const phone = document.getElementById('edit_contact_number');
+            if (phone.value.length !== 10 || !/^\d+$/.test(phone.value)) {
+                phone.style.borderColor = 'red';
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                alert('Please fill all required fields with valid data');
+            }
+        });
+        
+        // Store user data in table rows for editing
+        document.querySelectorAll('.main-row').forEach(row => {
+            const userId = row.querySelector('td:first-child').textContent;
+            const userData = {
+                username: row.children[1].textContent,
+                role_name: row.children[2].textContent,
+                contact_number: row.children[3].textContent,
+                email: row.children[4].textContent,
+                date_of_birth: row.children[5].textContent,
+                sex: row.children[6].textContent.toLowerCase(),
+                qualification: row.nextElementSibling.querySelector('.detail-item:nth-child(1) .detail-value').textContent,
+                aadhaar_number: row.nextElementSibling.querySelector('.detail-item:nth-child(2) .detail-value').textContent,
+                abha_id: row.nextElementSibling.querySelector('.detail-item:nth-child(3) .detail-value').textContent,
+                age: row.nextElementSibling.querySelector('.detail-item:nth-child(4) .detail-value').textContent,
+                address: row.nextElementSibling.querySelector('.detail-item:nth-child(5) .detail-value').textContent,
+                password: '' // Password not stored in frontend
+            };
+            
+            // Add data attributes for editing
+            row.setAttribute('data-user-id', userId);
+            row.setAttribute('data-user', JSON.stringify(userData));
+        });
+    </script>
+</body>
+</html>

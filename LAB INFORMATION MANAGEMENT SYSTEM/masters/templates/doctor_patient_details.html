@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Patient</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+        }
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar-header h3 {
+            margin: 0;
+            color: #ecf0f1;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0 0 0;
+        }
+        .sidebar-menu li {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .sidebar-menu li:hover {
+            background-color: #34495e;
+        }
+        .sidebar-menu li.active {
+            background-color: #3498db;
+            border-left: 4px solid #ecf0f1;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: white;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        .header h2 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info span {
+            margin-right: 10px;
+            color: #7f8c8d;
+        }
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        .form-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        .form-actions {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        .success-message {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            display: none;
+        }
+        .patient-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 3px;
+            font-size: 13px;
+        }
+        .detail-value {
+            padding: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .error-message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+        .required-field::after {
+            content: " *";
+            color: #e74c3c;
+        }
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3>Doctor Panel - {{ institution }}</h3>
+        </div>
+        <ul class="sidebar-menu">
+            <li onclick="location.href='/doctor/dashboard'">Dashboard</li>
+            <li class="active" onclick="location.href='/doctor/create_patient'">Create Patient</li>
+            <li onclick="location.href='/doctor/complaints'">Doctor Complaints</li>
+            <li onclick="location.href='/doctor/order_test'">Order Tests</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h2>Create New Patient</h2>
+            <div class="user-info">
+                <span>Welcome, Dr. {{ username }} ({{ role }})</span>
+                <button class="logout-btn" onclick="location.href='/logout'">Logout</button>
+            </div>
+        </div>
+        
+        <!-- Success Message Box -->
+        <div id="successMessage" class="success-message">
+            <h3>Patient Created Successfully!</h3>
+            <div class="patient-details" id="patientDetails">
+                <!-- Patient details will be inserted here -->
+            </div>
+        </div>
+        
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <div class="form-container">
+            <form id="patientForm" action="/doctor/create_patient" method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="title" class="required-field">Title</label>
+                        <select id="title" name="title" required>
+                            <option value="">Select Title</option>
+                            <option value="Mr.">Mr.</option>
+                            <option value="Mrs.">Mrs.</option>
+                            <option value="Ms.">Ms.</option>
+                            <option value="Dr.">Dr.</option>
+                        </select>
+                        <div id="titleError" class="error-message"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patient_id">Patient ID</label>
+                        <input type="text" id="patient_id" name="patient_id" placeholder="" readonly>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first_name" class="required-field">First Name</label>
+                        <input type="text" id="first_name" name="first_name" required placeholder="">
+                        <div id="firstNameError" class="error-message"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="last_name" class="required-field">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" required placeholder="">
+                        <div id="lastNameError" class="error-message"></div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="date_of_birth" class="required-field">Date of Birth</label>
+                        <input type="date" id="date_of_birth" name="date_of_birth" required>
+                        <div id="dobError" class="error-message"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" name="age" placeholder="" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sex" class="required-field">Sex</label>
+                        <select id="sex" name="sex" required>
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <div id="sexError" class="error-message"></div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="marital_status">Marital Status</label>
+                        <select id="marital_status" name="marital_status">
+                            <option value="">Select Marital Status</option>
+                            <option value="married">Married</option>
+                            <option value="unmarried">Unmarried</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="occupation">Occupation</label>
+                        <input type="text" id="occupation" name="occupation" placeholder="">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="guardian_name">Guardian Name</label>
+                        <input type="text" id="guardian_name" name="guardian_name" placeholder="">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contact_number" class="required-field">Contact Number</label>
+                        <input type="tel" id="contact_number" name="contact_number" required placeholder="10-digit number">
+                        <div id="contactError" class="error-message"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="address_line1" class="required-field">Address Line 1</label>
+                    <input type="text" id="address_line1" name="address_line1" required placeholder="">
+                    <div id="address1Error" class="error-message"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="address_line2">Address Line 2</label>
+                    <input type="text" id="address_line2" name="address_line2" placeholder="">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="city" class="required-field">City</label>
+                        <input type="text" id="city" name="city" required placeholder="">
+                        <div id="cityError" class="error-message"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="state" class="required-field">State</label>
+                        <input type="text" id="state" name="state" required placeholder="">
+                        <div id="stateError" class="error-message"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pin_code" class="required-field">Postal Code</label>
+                        <input type="text" id="pin_code" name="pin_code" required placeholder="">
+                        <div id="pinError" class="error-message"></div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="aadhaar_number">Aadhaar Number</label>
+                        <input type="text" id="aadhaar_number" name="aadhaar_number" placeholder="">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="abha_id">ABHA ID (Health ID)</label>
+                        <input type="text" id="abha_id" name="abha_id" placeholder="">
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="location.href='/doctor/dashboard'">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Calculate age from date of birth
+        document.getElementById('date_of_birth').addEventListener('change', function() {
+            const dob = new Date(this.value);
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const monthDiff = today.getMonth() - dob.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+            
+            document.getElementById('age').value = age > 0 ? age : '';
+        });
+        
+        // Fetch next patient ID from server in PAT001 format
+        async function fetchNextPatientId() {
+            try {
+                const response = await fetch('/doctor/get_next_patient_id');
+                const data = await response.json();
+                if (data.patient_id) {
+                    document.getElementById('patient_id').value = data.patient_id;
+                }
+            } catch (error) {
+                console.error('Error fetching patient ID:', error);
+                document.getElementById('patient_id').value = 'Error generating ID';
+            }
+        }
+        
+        // Form validation
+        document.getElementById('patientForm').addEventListener('submit', function(e) {
+            let isValid = true;
+            
+            // Clear previous errors
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.style.display = 'none';
+                el.textContent = '';
+            });
+            
+            // Validate required fields
+            const requiredFields = [
+                'title', 'first_name', 'last_name', 'date_of_birth', 
+                'sex', 'contact_number', 'address_line1', 'city', 'state', 'pin_code'
+            ];
+            
+            requiredFields.forEach(field => {
+                const element = document.getElementById(field);
+                if (!element.value.trim()) {
+                    const errorElement = document.getElementById(`${field}Error`);
+                    errorElement.textContent = 'This field is required';
+                    errorElement.style.display = 'block';
+                    isValid = false;
+                }
+            });
+            
+            // Validate contact number
+            const contact = document.getElementById('contact_number');
+            if (contact.value && !/^\d{10}$/.test(contact.value)) {
+                document.getElementById('contactError').textContent = 'Contact number must be 10 digits';
+                document.getElementById('contactError').style.display = 'block';
+                isValid = false;
+            }
+            
+            // Validate date of birth
+            const dob = document.getElementById('date_of_birth');
+            if (dob.value) {
+                const dobDate = new Date(dob.value);
+                const today = new Date();
+                if (dobDate > today) {
+                    document.getElementById('dobError').textContent = 'Date of birth cannot be in the future';
+                    document.getElementById('dobError').style.display = 'block';
+                    isValid = false;
+                }
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+            } else {
+                // Show loading indicator
+                const submitBtn = document.querySelector('button[type="submit"]');
+                submitBtn.textContent = 'Creating...';
+                submitBtn.disabled = true;
+            }
+        });
+        
+        // Initialize page
+        window.onload = function() {
+            fetchNextPatientId();
+            
+            // Set max date for DOB to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date_of_birth').max = today;
+        };
+    </script>
+</body>
+</html>

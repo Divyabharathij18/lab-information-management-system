@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Management - Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .login-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 350px;
+        }
+        .login-container h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .form-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 1em;
+        }
+        .btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #4c90af;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background-color: #4c90af;
+        }
+        .error {
+            color: red;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .dropdown-container {
+            display: none; 
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Healthcare Management System</h2>
+        
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        
+        <form id="loginForm" action="/login" method="POST">
+            <div class="form-group">
+                <label for="user_id">User ID</label>
+                <input type="text" id="user_id" name="user_id" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <div class="form-group">
+        <label for="institution_name">Institution Name</label>
+       <select id="institution_name" name="institution_name" required disabled>
+       <option value="">Select Institution</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="role">Role</label>
+    <select id="role" name="role" required disabled>
+        <option value="">Select Role</option>
+    </select>
+</div>
+ <button type="submit" class="btn">Login</button>
+        </form>
+    </div>
+ 
+    <script>
+    document.getElementById('user_id').addEventListener('blur', validateCredentials);
+    document.getElementById('password').addEventListener('blur', validateCredentials);
+
+    function validateCredentials() {
+        const userId = document.getElementById('user_id').value;
+        const password = document.getElementById('password').value;
+        
+        if (userId && password) {
+            fetch('/get_institution_role', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `user_id=${encodeURIComponent(userId)}&password=${encodeURIComponent(password)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.error) {
+                    
+                    document.getElementById('institution_name').disabled = false;
+                    document.getElementById('role').disabled = false;
+                    
+                    
+                    const institutionSelect = document.getElementById('institution_name');
+                    institutionSelect.innerHTML = '';
+                    if (data.institution_name) {
+                        const option = document.createElement('option');
+                        option.value = data.institution_id || '';
+                        option.textContent = data.institution_name;
+                        option.selected = true;
+                        institutionSelect.appendChild(option);
+                    } else {
+                        
+                        const option = document.createElement('option');
+                        option.value = '';
+                        option.textContent = 'No Institution';
+                        option.selected = true;
+                        institutionSelect.appendChild(option);
+                    }
+                    
+                    
+                    const roleSelect = document.getElementById('role');
+                    roleSelect.innerHTML = '';
+                    const roleOption = document.createElement('option');
+                    roleOption.value = data.role_name;
+                    roleOption.textContent = data.role_name;
+                    roleOption.selected = true;
+                    roleSelect.appendChild(roleOption);
+                } else {
+                    
+                    document.getElementById('institution_name').innerHTML = '<option value="">Select Institution</option>';
+                    document.getElementById('role').innerHTML = '<option value="">Select Role</option>';
+                    document.getElementById('institution_name').disabled = true;
+                    document.getElementById('role').disabled = true;
+                }
+            });
+        }
+    }
+</script>
+    
+</body>
+</html>

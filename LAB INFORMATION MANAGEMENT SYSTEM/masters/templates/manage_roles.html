@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Roles</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+        }
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar-header h3 {
+            margin: 0;
+            color: #ecf0f1;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li {
+            padding: 10px 20px;
+            border-bottom: 1px solid #34495e;
+            cursor: pointer;
+        }
+        .sidebar-menu li:hover {
+            background-color: #34495e;
+        }
+        .sidebar-menu li.active {
+            background-color: #3498db;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: #ecf0f1;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #bdc3c7;
+            margin-bottom: 20px;
+        }
+        .header h2 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info span {
+            margin-right: 10px;
+            color: #7f8c8d;
+        }
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        .action-buttons {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 60%;
+            border-radius: 5px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .form-actions {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .action-icon {
+            cursor: pointer;
+            margin: 0 5px;
+            font-size: 18px;
+        }
+        .edit-icon {
+            color: #3498db;
+        }
+        .delete-icon {
+            color: #e74c3c;
+        }
+        .status-active {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        .status-inactive {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .role-id-display {
+            padding: 8px;
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3>Super Admin Panel</h3>
+        </div>
+        <ul class="sidebar-menu">
+            <li onclick="location.href='/super_admin/dashboard'">Dashboard</li>
+            <li onclick="location.href='/super_admin/facility'">Facility</li>
+            <li onclick="location.href='/super_admin/facility_type'">Facility Type</li>
+            <li class="active" onclick="location.href='/super_admin/role_master'">Role Master</li>
+            <li onclick="location.href='/super_admin/create_super_admin'">Create Super Admin</li>
+            <li onclick="location.href='/super_admin/create_admin'">Create Admin</li>
+            <li onclick="location.href='/super_admin/loinc_management'">LOINC Management</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h2>Manage Roles</h2>
+            <div class="user-info">
+                <span>Welcome, {{ username }} ({{ role }})</span>
+                <button class="logout-btn" onclick="location.href='/logout'">Logout</button>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="openAddModal()">Add Role</button>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Role ID</th>
+                    <th>Role Name</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for role in roles %}
+                <tr>
+                    <td>{{ role.role_id }}</td>
+                    <td>{{ role.role_name }}</td>
+                    <td class="{% if role.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {% if role.is_active %}Active{% else %}Inactive{% endif %}
+                    </td>
+                    <td>
+                        <span class="action-icon edit-icon" onclick="openEditModal('{{ role.role_id }}', '{{ role.role_name }}')">✏️</span>
+                        {% if role.is_active %}
+                            <span class="action-icon delete-icon" onclick="confirmDeactivate('{{ role.role_id }}')">🗑️</span>
+                        {% else %}
+                            <span class="action-icon" style="color: #2ecc71;" onclick="confirmActivate('{{ role.role_id }}')">♻️</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div id="addModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeAddModal()">&times;</span>
+                <h3>Add New Role</h3>
+                <form id="addForm" action="/super_admin/role_master" method="POST">
+                    <input type="hidden" name="action" value="add">
+                    
+                    <div class="form-group">
+                        <label>Role ID</label>
+                        <div class="role-id-display">Auto-generated</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="add_rolename">Role Name</label>
+                        <input type="text" id="add_rolename" name="rolename" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" onclick="closeAddModal()">Cancel</button>
+                        <button type="submit" class="btn btn-success">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeEditModal()">&times;</span>
+                <h3>Edit Role</h3>
+                <form id="editForm" action="/super_admin/role_master" method="POST">
+                    <input type="hidden" name="action" value="edit">
+                    <input type="hidden" id="edit_role_id" name="role_id">
+                    
+                    <div class="form-group">
+                        <label>Role ID</label>
+                        <div id="display_role_id" class="role-id-display"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_rolename">Role Name</label>
+                        <input type="text" id="edit_rolename" name="rolename" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" onclick="closeEditModal()">Cancel</button>
+                        <button type="submit" class="btn btn-success">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function openAddModal() {
+            document.getElementById('addModal').style.display = 'block';
+        }
+        
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+        
+        function openEditModal(roleId, roleName) {
+            document.getElementById('edit_role_id').value = roleId;
+            document.getElementById('display_role_id').textContent = roleId;
+            document.getElementById('edit_rolename').value = roleName;
+            document.getElementById('editModal').style.display = 'block';
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+        
+        function confirmDeactivate(roleId) {
+            if (confirm('Are you sure you want to deactivate this role?')) {
+                submitAction('deactivate', roleId);
+            }
+        }
+        
+        function confirmActivate(roleId) {
+            if (confirm('Are you sure you want to activate this role?')) {
+                submitAction('activate', roleId);
+            }
+        }
+        
+        function submitAction(action, roleId) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/super_admin/role_master';
+            
+            const actionInput = document.createElement('input');
+            actionInput.type = 'hidden';
+            actionInput.name = 'action';
+            actionInput.value = action;
+            form.appendChild(actionInput);
+            
+            const idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = 'role_id';
+            idInput.value = roleId;
+            form.appendChild(idInput);
+            
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+            if (csrfToken) {
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrf_token';
+                csrfInput.value = csrfToken;
+                form.appendChild(csrfInput);
+            }
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+        
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Facility Type</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+        }
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar-header h3 {
+            margin: 0;
+            color: #ecf0f1;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li {
+            padding: 10px 20px;
+            border-bottom: 1px solid #34495e;
+            cursor: pointer;
+        }
+        .sidebar-menu li:hover {
+            background-color: #34495e;
+        }
+        .sidebar-menu li.active {
+            background-color: #3498db;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: #ecf0f1;
+            overflow-y: auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #bdc3c7;
+            margin-bottom: 20px;
+        }
+        .header h2 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info span {
+            margin-right: 10px;
+            color: #7f8c8d;
+        }
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        .action-buttons {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 900px;
+            border-radius: 5px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        .form-columns {
+            display: flex;
+            gap: 20px;
+        }
+        .form-column {
+            flex: 1;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, 
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .form-actions {
+            text-align: right;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .action-icon {
+            cursor: pointer;
+            margin: 0 5px;
+            font-size: 18px;
+        }
+        .edit-icon {
+            color: #3498db;
+        }
+        .delete-icon {
+            color: #e74c3c;
+        }
+        .status-active {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        .status-inactive {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .truncate {
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .tooltip {
+            position: relative;
+            cursor: pointer;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3>Super Admin Panel</h3>
+        </div>
+        <ul class="sidebar-menu">
+            <li onclick="location.href='/super_admin/dashboard'">Dashboard</li>
+            <li onclick="location.href='/super_admin/facility'">Facility</li>
+            <li class="active" onclick="location.href='/super_admin/facility_type'">Facility Type</li>
+            <li onclick="location.href='/super_admin/role_master'">Role Master</li>
+            <li onclick="location.href='/super_admin/create_super_admin'">Create Super Admin</li>
+            <li onclick="location.href='/super_admin/create_admin'">Create Admin</li>
+            <li onclick="location.href='/super_admin/loinc_management'">LOINC Management</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h2>Manage Facility Types</h2>
+            <div class="user-info">
+                <span>Welcome, {{ username }} ({{ role }})</span>
+                <button class="logout-btn" onclick="location.href='/logout'">Logout</button>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="openAddModal()">Add Facility Type</button>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type ID</th>
+                        <th>Type Name</th>
+                        <th>Phone Number</th>
+                        <th>Email</th>
+                        <th>Address Line 1</th>
+                        <th>Address Line 2</th>
+                        <th>City</th>
+                        <th>State</th>
+                        <th>Pin Code</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for type in facility_types %}
+                    <tr>
+                        <td>{{ type.type_id }}</td>
+                        <td class="tooltip">{{ type.type_name }}
+                            <span class="tooltiptext">{{ type.type_name }}</span>
+                        </td>
+                        <td>{{ type.phone_number }}</td>
+                        <td class="tooltip">{{ type.email }}
+                            <span class="tooltiptext">{{ type.email }}</span>
+                        </td>
+                        <td class="tooltip truncate">{{ type.address_line1 }}
+                            <span class="tooltiptext">{{ type.address_line1 }}</span>
+                        </td>
+                        <td class="tooltip truncate">{{ type.address_line2 }}
+                            <span class="tooltiptext">{{ type.address_line2 }}</span>
+                        </td>
+                        <td>{{ type.city }}</td>
+                        <td>{{ type.state }}</td>
+                        <td>{{ type.pin_code }}</td>
+                        <td class="{% if type.is_active %}status-active{% else %}status-inactive{% endif %}">
+                            {% if type.is_active %}Active{% else %}Inactive{% endif %}
+                        </td>
+                        <td>
+                            <span class="action-icon edit-icon" onclick="openEditModal('{{ type.type_id }}')">✏️</span>
+                            {% if type.is_active %}
+                                <span class="action-icon delete-icon" onclick="confirmDeactivate('{{ type.type_id }}')">🗑️</span>
+                            {% else %}
+                                <span class="action-icon" style="color: #2ecc71;" onclick="confirmActivate('{{ type.type_id }}')">♻️</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Add Facility Type Modal -->
+        <div id="addModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeAddModal()">&times;</span>
+                <h3>Add New Facility Type</h3>
+                <form id="addForm" action="/super_admin/facility_type" method="POST">
+                    <input type="hidden" name="action" value="add">
+                    
+                    <div class="form-columns">
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="add_type_id">Type ID</label>
+                                <input type="text" id="add_type_id" name="type_id" placeholder="Leave blank to auto-generate">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="add_type_name">Type Name <span style="color:red">*</span></label>
+                                <input type="text" id="add_type_name" name="type_name" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="add_phone_number">Phone Number</label>
+                                <input type="text" id="add_phone_number" name="phone_number">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="add_email">Email</label>
+                                <input type="email" id="add_email" name="email">
+                            </div>
+                        </div>
+                        
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="add_address_line1">Address Line 1</label>
+                                <input type="text" id="add_address_line1" name="address_line1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="add_address_line2">Address Line 2</label>
+                                <input type="text" id="add_address_line2" name="address_line2">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="add_city">City</label>
+                                <input type="text" id="add_city" name="city">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="add_state">State</label>
+                                <input type="text" id="add_state" name="state">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="add_pin_code">Pin Code</label>
+                                <input type="text" id="add_pin_code" name="pin_code">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" onclick="closeAddModal()">Cancel</button>
+                        <button type="submit" class="btn btn-success">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Edit Facility Type Modal -->
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeEditModal()">&times;</span>
+                <h3>Edit Facility Type</h3>
+                <form id="editForm" action="/super_admin/facility_type" method="POST">
+                    <input type="hidden" name="action" value="edit">
+                    <input type="hidden" id="edit_type_id" name="type_id">
+                    
+                    <div class="form-columns">
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="edit_type_name">Type Name <span style="color:red">*</span></label>
+                                <input type="text" id="edit_type_name" name="type_name" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="edit_phone_number">Phone Number</label>
+                                <input type="text" id="edit_phone_number" name="phone_number">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="edit_email">Email</label>
+                                <input type="email" id="edit_email" name="email">
+                            </div>
+                        </div>
+                        
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="edit_address_line1">Address Line 1</label>
+                                <input type="text" id="edit_address_line1" name="address_line1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="edit_address_line2">Address Line 2</label>
+                                <input type="text" id="edit_address_line2" name="address_line2">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="edit_city">City</label>
+                                <input type="text" id="edit_city" name="city">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="edit_state">State</label>
+                                <input type="text" id="edit_state" name="state">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="edit_pin_code">Pin Code</label>
+                                <input type="text" id="edit_pin_code" name="pin_code">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" onclick="closeEditModal()">Cancel</button>
+                        <button type="submit" class="btn btn-success">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Function to open Add Modal
+        function openAddModal() {
+            document.getElementById('addModal').style.display = 'block';
+        }
+        
+        // Function to close Add Modal
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+        
+        // Function to open Edit Modal and populate data
+        function openEditModal(typeId) {
+            fetch(`/super_admin/get_facility_type_details?type_id=${typeId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                        return;
+                    }
+                    
+                    // Populate all form fields
+                    document.getElementById('edit_type_id').value = data.type_id;
+                    document.getElementById('edit_type_name').value = data.type_name || '';
+                    document.getElementById('edit_phone_number').value = data.phone_number || '';
+                    document.getElementById('edit_email').value = data.email || '';
+                    document.getElementById('edit_address_line1').value = data.address_line1 || '';
+                    document.getElementById('edit_address_line2').value = data.address_line2 || '';
+                    document.getElementById('edit_city').value = data.city || '';
+                    document.getElementById('edit_state').value = data.state || '';
+                    document.getElementById('edit_pin_code').value = data.pin_code || '';
+                    
+                    document.getElementById('editModal').style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Error fetching facility type details:', error);
+                    alert('Error loading facility type details. Please try again.');
+                });
+        }
+        
+        // Function to close Edit Modal
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+        
+        // Function to confirm deactivation
+        function confirmDeactivate(typeId) {
+            if (confirm('Are you sure you want to deactivate this facility type?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/super_admin/facility_type';
+                
+                const actionInput = document.createElement('input');
+                actionInput.type = 'hidden';
+                actionInput.name = 'action';
+                actionInput.value = 'deactivate';
+                form.appendChild(actionInput);
+                
+                const idInput = document.createElement('input');
+                idInput.type = 'hidden';
+                idInput.name = 'type_id';
+                idInput.value = typeId;
+                form.appendChild(idInput);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+        
+        // Function to confirm activation
+        function confirmActivate(typeId) {
+            if (confirm('Are you sure you want to activate this facility type?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/super_admin/facility_type';
+                
+                const actionInput = document.createElement('input');
+                actionInput.type = 'hidden';
+                actionInput.name = 'action';
+                actionInput.value = 'activate';
+                form.appendChild(actionInput);
+                
+                const idInput = document.createElement('input');
+                idInput.type = 'hidden';
+                idInput.name = 'type_id';
+                idInput.value = typeId;
+                form.appendChild(idInput);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                document.getElementById('addModal').style.display = 'none';
+                document.getElementById('editModal').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

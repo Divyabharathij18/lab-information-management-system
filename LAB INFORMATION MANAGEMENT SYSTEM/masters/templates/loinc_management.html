@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin - LOINC Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+    }
+    
+    :root {
+      --primary: #3498db;
+      --primary-dark: #2980b9;
+      --success: #27ae60;
+      --success-dark: #219653;
+      --danger: #e74c3c;
+      --danger-dark: #c0392b;
+      --sidebar-bg: #2c3e50;
+      --sidebar-hover: #34495e;
+      --header-bg: #fff;
+      --header-border: #e1e5eb;
+      --content-bg: #f5f7fa;
+      --card-bg: #fff;
+      --text-dark: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e1e5eb;
+      --active-item: #3498db;
+    }
+    
+    body {
+      background-color: var(--content-bg);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    /* Sidebar Styles */
+    .sidebar {
+      width: 250px;
+      background-color: var(--sidebar-bg);
+      color: white;
+      height: 100vh;
+      position: fixed;
+      overflow-y: auto;
+      z-index: 1000;
+      box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .sidebar-header {
+      padding: 20px 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .sidebar-header h3 {
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .sidebar-header h3 i {
+      font-size: 24px;
+      color: var(--primary);
+    }
+    
+    .sidebar-menu {
+      list-style: none;
+      padding: 15px 0;
+    }
+    
+    .sidebar-menu li {
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
+      border-left: 4px solid transparent;
+    }
+    
+    .sidebar-menu li:hover {
+      background-color: var(--sidebar-hover);
+    }
+    
+    .sidebar-menu li.active {
+      background-color: var(--sidebar-hover);
+      border-left: 4px solid var(--primary);
+    }
+    
+    .sidebar-menu li i {
+      width: 24px;
+      text-align: center;
+    }
+    
+    /* Main Content Styles */
+    .main-content {
+      flex: 1;
+      margin-left: 250px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .header {
+      background-color: var(--header-bg);
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--header-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+    
+    .header h2 {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .user-info span {
+      font-weight: 500;
+      color: var(--text-dark);
+    }
+    
+    .user-info span strong {
+      color: var(--primary);
+    }
+    
+    .logout-btn {
+      background: var(--danger);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .logout-btn:hover {
+      background: var(--danger-dark);
+    }
+    
+    .container {
+      flex: 1;
+      padding: 30px;
+      background-color: var(--content-bg);
+    }
+    
+    .content-card {
+      background-color: var(--card-bg);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      padding: 25px;
+      margin-bottom: 25px;
+    }
+    
+    /* LOINC Table Styles */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .card-header h1 {
+      color: var(--text-dark);
+      font-size: 22px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .header-controls {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+    
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: var(--success-dark);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--card-bg);
+      margin-bottom: 25px;
+      font-size: 14px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    
+    th {
+      background-color: #f8fafd;
+      color: var(--text-dark);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 15px;
+      border-bottom: 2px solid var(--border-color);
+    }
+    
+    td {
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    tr:hover {
+      background-color: #f8fafd;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d8e0;
+      border-radius: 3px;
+      font-size: 14px;
+      background-color: white;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.1);
+    }
+    
+    .actions {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+    
+    .actions button {
+      padding: 6px 10px;
+      border: none;
+      color: white;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .edit {
+      background-color: var(--primary);
+    }
+    
+    .edit:hover {
+      background-color: var(--primary-dark);
+    }
+    
+    .save {
+      background-color: var(--success);
+    }
+    
+    .save:hover {
+      background-color: var(--success-dark);
+    }
+    
+    .delete {
+      background-color: var(--danger);
+    }
+    
+    .delete:hover {
+      background-color: var(--danger-dark);
+    }
+    
+    .status-active {
+      color: var(--success);
+      font-weight: 500;
+      background: #e8f6ef;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    
+    .status-inactive {
+      color: var(--danger);
+      font-weight: 500;
+      background: #fceae9;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    
+    .footer-info {
+      text-align: center;
+      color: var(--text-light);
+      font-size: 13px;
+      padding: 15px;
+      background-color: #f8fafd;
+      border-radius: 4px;
+      margin-top: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+    
+    .validation-error {
+      border: 1px solid var(--danger) !important;
+      background-color: #fceae9;
+    }
+    
+    .validation-message {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 4px;
+      display: block;
+    }
+    
+    .view-mode {
+      padding: 6px 0;
+    }
+    
+    .empty-row-msg {
+      text-align: center;
+      padding: 25px;
+      color: var(--text-light);
+      font-style: italic;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 992px) {
+      .sidebar {
+        width: 70px;
+      }
+      
+      .sidebar-header h3 span,
+      .sidebar-menu li span {
+        display: none;
+      }
+      
+      .sidebar-header h3 {
+        justify-content: center;
+      }
+      
+      .sidebar-menu li {
+        justify-content: center;
+        padding: 15px;
+      }
+      
+      .main-content {
+        margin-left: 70px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+      
+      .user-info {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .header-controls {
+        flex-wrap: wrap;
+      }
+      
+      .container {
+        padding: 15px;
+      }
+      
+      .content-card {
+        padding: 15px;
+      }
+      
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+    
+    /* Animation for new rows */
+    @keyframes highlight {
+      0% { background-color: rgba(46, 204, 113, 0.3); }
+      100% { background-color: transparent; }
+    }
+    
+    .highlight {
+      animation: highlight 2s ease;
+    }
+    
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      margin-right: 8px;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3> <span>Super Admin Panel</span></h3>
+    </div>
+    <ul class="sidebar-menu">
+      <li onclick="location.href='/super_admin/dashboard'">Dashboard</li>
+      <li onclick="location.href='/super_admin/facility'">Facility</li>
+      <li onclick="location.href='/super_admin/facility_type'">Facility Type</li>
+      <li onclick="location.href='/super_admin/role_master'">Role Master</li>
+      <li onclick="location.href='/super_admin/create_super_admin'">Create Super Admin</li>
+      <li onclick="location.href='/super_admin/create_admin'">Create Admin</li>
+      <li class="active" onclick="location.href='/super_admin/loinc_management'">LOINC Management</li>
+    </ul>
+  </div>
+  
+  <div class="main-content">
+    <div class="header">
+      <h2>LOINC Management</h2>
+      <div class="user-info">
+        <span>Welcome, {{ username }} super_admin</span>
+        <button class="logout-btn" onclick="location.href='/logout'">Logout</button>
+      </div>
+    </div>
+    
+    <div class="container">
+      <div class="content-card">
+        <div class="card-header">
+          <h1> LOINC Master Table Management</h1>
+          <div class="header-controls">
+            <button class="btn btn-primary" id="addRowBtn">
+              <i class="fas fa-plus"></i> Add New Row
+            </button>
+            <button class="btn btn-success" id="saveAllBtn">
+              <i class="fas fa-save"></i> Save All Changes
+            </button>
+          </div>
+        </div>
+        
+        <table>
+          <thead>
+            <tr>
+              <th>LOINC Code</th>
+              <th>Long Common Name</th>
+              <th>Display Name</th>
+              <th>System</th>
+              <th>Status</th>
+              <th>UOM</th>
+              <th>Unit Source</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            {% for loinc in loincs %}
+            <tr data-mode="view" data-loinc-code="{{ loinc.loinc_code }}">
+              <td>{{ loinc.loinc_code }}</td>
+              <td>{{ loinc.loinc_longcommonname }}</td>
+              <td>{{ loinc.loinc_dispname }}</td>
+              <td>{{ loinc.loinc_system or '—' }}</td>
+              <td>
+                {% if loinc.loinc_status == 'ACTIVE' %}
+                <span class="status-active">ACTIVE</span>
+                {% else %}
+                <span class="status-inactive">INACTIVE</span>
+                {% endif %}
+              </td>
+              <td>{{ loinc.loinc_uom or '—' }}</td>
+              <td>{{ loinc.loinc_unitsource or '—' }}</td>
+              <td class="actions">
+                <button class="edit" title="Edit"><i class="fas fa-edit"></i> Edit</button>
+                <button class="delete" title="Delete"><i class="fas fa-trash"></i> Delete</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const tableBody = document.getElementById('tableBody');
+      const addRowBtn = document.getElementById('addRowBtn');
+      const saveAllBtn = document.getElementById('saveAllBtn');
+      
+      // Add new row functionality
+      addRowBtn.addEventListener('click', () => {
+        const newRow = addEmptyRow();
+        // Highlight the new row for visual feedback
+        setTimeout(() => {
+          newRow.classList.add('highlight');
+          setTimeout(() => newRow.classList.remove('highlight'), 2000);
+        }, 100);
+      });
+      
+      // Save all button functionality
+      saveAllBtn.addEventListener('click', () => {
+        const allData = getAllData();
+        if (validateAllRows()) {
+          // Show saving indicator
+          const originalText = saveAllBtn.innerHTML;
+          saveAllBtn.innerHTML = '<div class="spinner"></div> Saving...';
+          saveAllBtn.disabled = true;
+          
+          // Send data to server
+          fetch('/bulk_save_loincs', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ rows: allData })
+          })
+          .then(response => response.json())
+          .then(data => {
+            saveAllBtn.innerHTML = originalText;
+            saveAllBtn.disabled = false;
+            
+            if (data.success) {
+              // Convert to view mode for all rows
+              const rows = tableBody.querySelectorAll('tr[data-mode="edit"]');
+              rows.forEach(row => {
+                toggleEditMode(row);
+              });
+              
+              // Update data attributes for existing rows
+              data.results.forEach(result => {
+                if (result.success && result.loinc_code) {
+                  const row = tableBody.querySelector(`tr[data-temp-id="${result.temp_id}"]`);
+                  if (row) {
+                    row.dataset.loincCode = result.loinc_code;
+                    row.removeAttribute('data-temp-id');
+                  }
+                }
+              });
+              
+              alert(`Successfully saved ${allData.length} records!`);
+            } else {
+              alert('Save failed: ' + (data.error || 'Unknown error'));
+            }
+          })
+          .catch(error => {
+            saveAllBtn.innerHTML = originalText;
+            saveAllBtn.disabled = false;
+            console.error('Error:', error);
+            alert('An error occurred while saving.');
+          });
+        } else {
+          alert('Please fix validation errors before saving.');
+        }
+      });
+      
+      // Function to add an empty row
+      function addEmptyRow() {
+        const row = document.createElement('tr');
+        const tempId = 'temp_' + Date.now();
+        row.dataset.mode = 'edit';
+        row.dataset.tempId = tempId;
+        
+        // Generate row content
+        row.innerHTML = `
+          <td>
+            <div class="input-container">
+              <input type="text" name="loinc_code" placeholder="e.g. 1234-5" 
+                     maxlength="20" value="" 
+                     required pattern="[0-9]{4,5}-[0-9]">
+              <span class="validation-message"></span>
+            </div>
+          </td>
+          <td>
+            <div class="input-container">
+              <input type="text" name="loinc_longcommonname" 
+                     placeholder="Long Common Name" maxlength="255" 
+                     value="" required>
+              <span class="validation-message"></span>
+            </div>
+          </td>
+          <td>
+            <div class="input-container">
+              <input type="text" name="loinc_dispname" 
+                     placeholder="Display Name" maxlength="255" 
+                     value="" required>
+              <span class="validation-message"></span>
+            </div>
+          </td>
+          <td>
+            <div class="input-container">
+              <input type="text" name="loinc_system" placeholder="System" 
+                     maxlength="100" value="">
+              <span class="validation-message"></span>
+            </div>
+          </td>
+          <td>
+            <select name="loinc_status">
+              <option value="ACTIVE" selected>ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+            </select>
+          </td>
+          <td>
+            <div class="input-container">
+              <input type="text" name="loinc_uom" placeholder="UOM" 
+                     maxlength="20" value="">
+              <span class="validation-message"></span>
+            </div>
+          </td>
+          <td>
+            <div class="input-container">
+              <input type="text" name="loinc_unitsource" 
+                     placeholder="Unit Source" maxlength="100" 
+                     value="">
+              <span class="validation-message"></span>
+            </div>
+          </td>
+          <td class="actions">
+            <button class="save" title="Save"><i class="fas fa-save"></i> Save</button>
+            <button class="delete" title="Delete"><i class="fas fa-trash"></i> Delete</button>
+          </td>
+        `;
+        
+        tableBody.appendChild(row);
+        
+        // Add event listeners to the new row
+        const saveBtn = row.querySelector('.save');
+        const deleteBtn = row.querySelector('.delete');
+        
+        saveBtn.addEventListener('click', () => {
+          if (validateRow(row)) {
+            const rowData = getRowData(row);
+            saveSingleRow(row, rowData);
+          }
+        });
+        
+        deleteBtn.addEventListener('click', () => {
+          if (confirm('Are you sure you want to delete this entry?')) {
+            row.remove();
+          }
+        });
+        
+        return row;
+      }
+      
+      // Save a single row
+      function saveSingleRow(row, rowData) {
+        const saveBtn = row.querySelector('.save');
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<div class="spinner"></div> Saving...';
+        saveBtn.disabled = true;
+        
+        fetch('/save_loinc', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(rowData)
+        })
+        .then(response => response.json())
+        .then(data => {
+          saveBtn.innerHTML = originalText;
+          saveBtn.disabled = false;
+          
+          if (data.success) {
+            toggleEditMode(row);
+            // Update data attribute with actual LOINC code
+            if (data.loinc_code) {
+              row.dataset.loincCode = data.loinc_code;
+              if (row.dataset.tempId) {
+                row.removeAttribute('data-temp-id');
+              }
+            }
+          } else {
+            alert('Save failed: ' + (data.error || 'Unknown error'));
+          }
+        })
+        .catch(error => {
+          saveBtn.innerHTML = originalText;
+          saveBtn.disabled = false;
+          console.error('Error:', error);
+          alert('An error occurred while saving.');
+        });
+      }
+      
+      // Toggle between edit and view mode
+      function toggleEditMode(row) {
+        const isEditMode = row.dataset.mode === 'edit';
+        
+        if (isEditMode) {
+          // Switch to view mode
+          row.dataset.mode = 'view';
+          const cells = row.querySelectorAll('td:not(:last-child)');
+          
+          cells.forEach((cell, index) => {
+            const input = cell.querySelector('input, select');
+            const value = getFormattedValue(input);
+            cell.innerHTML = `<div class="view-mode">${value}</div>`;
+          });
+          
+          // Change save button to edit button
+          const saveBtn = row.querySelector('.save');
+          saveBtn.innerHTML = '<i class="fas fa-edit"></i> Edit';
+          saveBtn.className = 'edit';
+          saveBtn.title = 'Edit';
+          
+        } else {
+          // Switch to edit mode
+          const loincCode = row.dataset.loincCode;
+          const cells = row.querySelectorAll('td');
+          const data = {
+            loinc_code: loincCode,
+            loinc_longcommonname: cells[1].textContent,
+            loinc_dispname: cells[2].textContent,
+            loinc_system: cells[3].textContent === '—' ? '' : cells[3].textContent,
+            loinc_status: row.querySelector('.status-active') ? 'ACTIVE' : 'INACTIVE',
+            loinc_uom: cells[5].textContent === '—' ? '' : cells[5].textContent,
+            loinc_unitsource: cells[6].textContent === '—' ? '' : cells[6].textContent
+          };
+          
+          row.dataset.mode = 'edit';
+          
+          row.innerHTML = `
+            <td>
+              <div class="input-container">
+                <input type="text" name="loinc_code" placeholder="e.g. 1234-5" 
+                       maxlength="20" value="${data.loinc_code}" 
+                       required pattern="[0-9]{4,5}-[0-9]"
+                       ${loincCode ? 'readonly' : ''}>
+                <span class="validation-message"></span>
+              </div>
+            </td>
+            <td>
+              <div class="input-container">
+                <input type="text" name="loinc_longcommonname" 
+                       placeholder="Long Common Name" maxlength="255" 
+                       value="${data.loinc_longcommonname}" required>
+                <span class="validation-message"></span>
+              </div>
+            </td>
+            <td>
+              <div class="input-container">
+                <input type="text" name="loinc_dispname" 
+                       placeholder="Display Name" maxlength="255" 
+                       value="${data.loinc_dispname}" required>
+                <span class="validation-message"></span>
+              </div>
+            </td>
+            <td>
+              <div class="input-container">
+                <input type="text" name="loinc_system" placeholder="System" 
+                       maxlength="100" value="${data.loinc_system}">
+                <span class="validation-message"></span>
+              </div>
+            </td>
+            <td>
+              <select name="loinc_status">
+                <option value="ACTIVE" ${data.loinc_status === 'ACTIVE' ? 'selected' : ''}>ACTIVE</option>
+                <option value="INACTIVE" ${data.loinc_status === 'INACTIVE' ? 'selected' : ''}>INACTIVE</option>
+              </select>
+            </td>
+            <td>
+              <div class="input-container">
+                <input type="text" name="loinc_uom" placeholder="UOM" 
+                       maxlength="20" value="${data.loinc_uom}">
+                <span class="validation-message"></span>
+              </div>
+            </td>
+            <td>
+              <div class="input-container">
+                <input type="text" name="loinc_unitsource" 
+                       placeholder="Unit Source" maxlength="100" 
+                       value="${data.loinc_unitsource}">
+                <span class="validation-message"></span>
+              </div>
+            </td>
+            <td class="actions">
+              <button class="save" title="Save"><i class="fas fa-save"></i> Save</button>
+              <button class="delete" title="Delete"><i class="fas fa-trash"></i> Delete</button>
+            </td>
+          `;
+          
+          // Reattach event listeners
+          const saveBtn = row.querySelector('.save');
+          const deleteBtn = row.querySelector('.delete');
+          
+          saveBtn.addEventListener('click', () => {
+            if (validateRow(row)) {
+              const rowData = getRowData(row);
+              saveSingleRow(row, rowData);
+            }
+          });
+          
+          deleteBtn.addEventListener('click', () => {
+            deleteRow(row);
+          });
+        }
+      }
+      
+      // Delete a row
+      function deleteRow(row) {
+        if (confirm('Are you sure you want to delete this entry?')) {
+          const loincCode = row.dataset.loincCode;
+          
+          if (loincCode) {
+            // Existing row - delete from server
+            fetch(`/delete_loinc/${encodeURIComponent(loincCode)}`, {
+              method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+              if (data.success) {
+                row.remove();
+              } else {
+                alert('Delete failed: ' + (data.error || 'Unknown error'));
+              }
+            })
+            .catch(error => {
+              console.error('Error:', error);
+              alert('An error occurred while deleting.');
+            });
+          } else {
+            // New row - just remove from DOM
+            row.remove();
+          }
+        }
+      }
+      
+      // Get formatted value for display
+      function getFormattedValue(input) {
+        if (!input) return '';
+        
+        if (input.name === 'loinc_status') {
+          return input.value === 'ACTIVE' 
+            ? '<span class="status-active">ACTIVE</span>' 
+            : '<span class="status-inactive">INACTIVE</span>';
+        }
+        
+        return input.value || '—';
+      }
+      
+      // Validate a single row
+      function validateRow(row) {
+        let isValid = true;
+        const inputs = row.querySelectorAll('input[required], select[required]');
+        
+        inputs.forEach(input => {
+          const container = input.closest('.input-container');
+          const message = container.querySelector('.validation-message');
+          input.classList.remove('validation-error');
+          message.textContent = '';
+          
+          if (!input.value.trim()) {
+            input.classList.add('validation-error');
+            message.textContent = 'This field is required';
+            isValid = false;
+          } else if (input.name === 'loinc_code' && !/^\d{4,5}-\d$/.test(input.value)) {
+            input.classList.add('validation-error');
+            message.textContent = 'Format: 1234-5 or 12345-6';
+            isValid = false;
+          }
+        });
+        
+        return isValid;
+      }
+      
+      // Validate all rows
+      function validateAllRows() {
+        let allValid = true;
+        const rows = tableBody.querySelectorAll('tr');
+        
+        rows.forEach(row => {
+          if (row.dataset.mode === 'edit' && !validateRow(row)) {
+            allValid = false;
+          }
+        });
+        
+        return allValid;
+      }
+      
+      // Get data from a row
+      function getRowData(row) {
+        const inputs = row.querySelectorAll('input, select');
+        const data = {};
+        
+        inputs.forEach(input => {
+          data[input.name] = input.value;
+        });
+        
+        // Add identifier for existing rows
+        if (row.dataset.loincCode) {
+          data.loinc_code = row.dataset.loincCode;
+        }
+        
+        // Add temporary ID for new rows
+        if (row.dataset.tempId) {
+          data.temp_id = row.dataset.tempId;
+        }
+        
+        return data;
+      }
+      
+      // Get all data from the table
+      function getAllData() {
+        const rows = tableBody.querySelectorAll('tr');
+        const data = [];
+        
+        rows.forEach(row => {
+          if (row.dataset.mode === 'edit') {
+            const rowData = getRowData(row);
+            data.push(rowData);
+          }
+        });
+        
+        return data;
+      }
+      
+      // Attach event listeners to existing rows
+      function attachEventListeners() {
+        const editButtons = tableBody.querySelectorAll('.actions .edit');
+        const deleteButtons = tableBody.querySelectorAll('.actions .delete');
+        
+        editButtons.forEach(button => {
+          button.addEventListener('click', function() {
+            const row = this.closest('tr');
+            toggleEditMode(row);
+          });
+        });
+        
+        deleteButtons.forEach(button => {
+          button.addEventListener('click', function() {
+            const row = this.closest('tr');
+            deleteRow(row);
+          });
+        });
+      }
+      
+      // Initialize
+      attachEventListeners();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Lab Services - {{ institution }}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f7fa;
+        }
+        
+        .sidebar {
+            width: 220px;
+            background-color: #2c3e50;
+            color: white;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-header {
+            padding: 0 15px 15px;
+            border-bottom: 1px solid #34495e;
+            margin-bottom: 15px;
+        }
+        
+        .sidebar-header h3 {
+            margin: 0;
+            color: #ecf0f1;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar-menu li:hover {
+            background-color: #34495e;
+        }
+        
+        .sidebar-menu li.active {
+            background-color: #3498db;
+            border-left: 3px solid #fff;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            background-color: #f5f7fa;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .header h2 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info span {
+            margin-right: 15px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background-color 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .search-form {
+            margin-bottom: 25px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-form input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        .search-form button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .search-form button:hover {
+            background-color: #2980b9;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .status-assigned {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-not-assigned {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .add-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .add-btn:hover {
+            background-color: #218838;
+        }
+        
+        .remove-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .remove-btn:hover {
+            background-color: #c82333;
+        }
+        
+        .footer-actions {
+            margin-top: 20px;
+            text-align: right;
+        }
+        
+        .add-selected-btn {
+            background-color: #17a2b8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            margin-bottom: 30px;
+        }
+        
+        .add-selected-btn:hover {
+            background-color: #138496;
+        }
+        
+        .section-title {
+            margin: 25px 0 15px;
+            color: #2c3e50;
+            font-size: 18px;
+            font-weight: 600;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+        
+        .checkbox-cell {
+            width: 20px;
+        }
+        
+        .remove-icon {
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        
+        .remove-icon:hover {
+            color: #c82333;
+            transform: scale(1.1);
+        }
+        
+        .selected-services-table {
+            margin-top: 30px;
+            border-top: 2px solid #3498db;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3>Lab Admin Panel - {{ institution }}</h3>
+        </div>
+        <ul class="sidebar-menu">
+            <li onclick="location.href='/lab_admin/dashboard'">Dashboard</li>
+            <li onclick="location.href='/lab_admin/user_management'">User Management</li>
+            <li onclick="location.href='/lab_admin/assign_rights'">Assign Rights</li>
+            <li class="active" onclick="location.href='/lab_admin/manage_lab_services'">Manage Lab Services</li>
+            <li onclick="location.href='/lab_admin/loinc_normal_ranges'">LOINC Normal Ranges</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h2>Manage Lab Services - {{ institution }}</h2>
+            <div class="user-info">
+                <span>Welcome, {{ username }} ({{ role }})</span>
+                <button class="logout-btn" onclick="location.href='/logout'">Logout</button>
+            </div>
+        </div>
+        
+        <form class="search-form" method="GET" action="/lab_admin/manage_lab_services">
+            <input type="text" name="search" placeholder="Search services by name, LOINC or code..." value="{{ search_query }}">
+            <button type="submit">Search</button>
+        </form>
+        
+        <h3 class="section-title">Available Lab Services</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="checkbox-cell"></th>
+                    <th>Service Code</th>
+                    <th>Service Name</th>
+                    <th>LOINC Code</th>
+                    <th>UOM</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in services %}
+                <tr>
+                    <td class="checkbox-cell">
+                        <input type="checkbox" class="service-checkbox" data-service-code="{{ service.service_code }}">
+                    </td>
+                    <td>{{ service.service_code }}</td>
+                    <td>{{ service.service_name }}</td>
+                    <td>{{ service.loinc_code }}</td>
+                    <td>{{ service.service_uom }}</td>  <!-- Changed from unit to service_uom -->
+                    <td>
+                        <span class="status-badge status-{% if service.active_status %}assigned{% else %}not-assigned{% endif %}">
+                            {% if service.active_status %}✓ Assigned{% else %}✗ Not Assigned{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        {% if service.active_status %}
+                        <button class="action-btn remove-btn" onclick="toggleServiceAssignment('{{ service.service_code }}', 'remove')">Remove</button>
+                        {% else %}
+                        <button class="action-btn add-btn" onclick="toggleServiceAssignment('{{ service.service_code }}', 'add')">Add</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="footer-actions">
+            <button class="add-selected-btn" onclick="addSelectedServices()">Add selected services</button>
+        </div>
+        
+        <div class="selected-services-section">
+            <h3 class="section-title">Selected Lab Services</h3>
+            <table class="selected-services-table">
+                <thead>
+                    <tr>
+                        <th>Service Code</th>
+                        <th>Service Name</th>
+                        <th>LOINC Code</th>
+                        <th>UOM</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="selected-services-body">
+                    <!-- Selected services will appear here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Store selected services
+        let selectedServices = {};
+        
+        // Add selected services to the list
+        function addSelectedServices() {
+            const checkboxes = document.querySelectorAll('.service-checkbox:checked');
+            
+            if (checkboxes.length === 0) {
+                alert('Please select at least one service');
+                return;
+            }
+            
+            checkboxes.forEach(checkbox => {
+                const serviceCode = checkbox.dataset.serviceCode;
+                const row = checkbox.closest('tr');
+                
+                if (!selectedServices[serviceCode]) {
+                    // Get service data from table row
+                    const serviceData = {
+                        code: row.cells[1].textContent,
+                        name: row.cells[2].textContent,
+                        loinc: row.cells[3].textContent,
+                        uom: row.cells[4].textContent,
+                        status: row.cells[5].querySelector('.status-badge').textContent.trim()
+                    };
+                    
+                    // Add to selected services
+                    selectedServices[serviceCode] = serviceData;
+                    
+                    // Add to UI
+                    addServiceToSelectedTable(serviceCode, serviceData);
+                    
+                    // Uncheck the checkbox
+                    checkbox.checked = false;
+                }
+            });
+        }
+        
+        // Add service to selected services table
+        function addServiceToSelectedTable(serviceCode, serviceData) {
+            const tbody = document.getElementById('selected-services-body');
+            const newRow = document.createElement('tr');
+            newRow.dataset.serviceCode = serviceCode;
+            
+            newRow.innerHTML = `
+                <td>${serviceData.code}</td>
+                <td>${serviceData.name}</td>
+                <td>${serviceData.loinc}</td>
+                <td>${serviceData.uom}</td>
+                <td>
+                    <span class="status-badge status-${serviceData.status.includes('✓') ? 'assigned' : 'not-assigned'}">
+                        ${serviceData.status}
+                    </span>
+                </td>
+                <td>
+                    <span class="remove-icon" onclick="removeService('${serviceCode}')">✕</span>
+                </td>
+            `;
+            
+            tbody.appendChild(newRow);
+        }
+        
+        // Remove service from selected list
+        function removeService(serviceCode) {
+            if (selectedServices[serviceCode]) {
+                delete selectedServices[serviceCode];
+                
+                // Remove from UI
+                const row = document.querySelector(`#selected-services-body tr[data-service-code="${serviceCode}"]`);
+                if (row) {
+                    row.remove();
+                }
+            }
+        }
+        
+        // Toggle service assignment
+        function toggleServiceAssignment(serviceCode, action) {
+            fetch('/lab_admin/toggle_service_assignment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `service_code=${serviceCode}&action=${action}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error updating service assignment');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
